@@ -1,0 +1,302 @@
+{
+  "info": {
+    "name": "Campus Lost and Found API Tests",
+    "_postman_id": "campus-lost-found-2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "ownItemId",
+      "value": ""
+    },
+    {
+      "key": "claimItemId",
+      "value": ""
+    },
+    {
+      "key": "claimId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. API health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Health endpoint returns 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Unauthorized create item",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/items",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"itemName\": \"Test item\"}"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Unauthenticated item creation is rejected', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Unauthorized admin access",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/admin/stats"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin endpoint is protected', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Register user (timestamped email)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Postman Student\", \"email\": \"postman.student{{$timestamp}}@campus.edu\", \"password\": \"Student@123\"}"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Registration succeeds', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Login demo student",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"student@campus.edu\", \"password\": \"Student@123\"}"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login succeeds', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Get all items and select test records",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Items are returned', () => pm.response.to.have.status(200));",
+              "const data = pm.response.json();",
+              "const own = (data.items || []).find(i => i.postedBy && i.postedBy.name === 'Demo Student');",
+              "const other = (data.items || []).find(i => i.postedBy && i.postedBy.name !== 'Demo Student');",
+              "if (own) pm.collectionVariables.set('ownItemId', own._id);",
+              "if (other) pm.collectionVariables.set('claimItemId', other._id);",
+              "pm.test('Seed data provides own and other-user items', () => pm.expect(own && other).to.be.ok);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Update own item (PUT)",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/items/{{ownItemId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"description\": \"Updated description from Postman API test.\"}"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Owner can update own listing', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Submit a claim successfully",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/claims",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"itemId\": \"{{claimItemId}}\", \"message\": \"I can identify this item by its unique mark.\"}"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Claim submission succeeds', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set('claimId', pm.response.json().claim._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Invalid claim input",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/claims",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"itemId\": \"{{claimItemId}}\", \"message\": \"hi\"}"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Invalid claim message is rejected', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Invalid login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"student@campus.edu\", \"password\": \"wrong-password\"}"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Invalid login is rejected', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Get missing item",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/000000000000000000000000"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Missing item returns 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

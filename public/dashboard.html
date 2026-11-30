@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Dashboard | CampusFind</title><link rel="stylesheet" href="/styles.css"></head>
+<body><header class="topbar"><a class="brand" href="/">Campus<span>Find</span></a><nav><a href="/">Home</a><a href="/admin.html" id="adminLink" class="hidden">Admin</a><button id="logoutBtn" class="link-button">Logout</button></nav></header>
+<main class="container"><div class="section-heading"><div><p class="eyebrow">YOUR CAMPUS ACTIVITY</p><h1 id="welcomeTitle">My dashboard</h1></div></div>
+<div class="dashboard-layout"><section class="panel"><h2>Report an item</h2><form id="itemForm" class="stack" enctype="multipart/form-data">
+<label>Item name<input name="itemName" required maxlength="80"></label>
+<label>Listing type<select name="listingType" required><option value="lost">I lost this</option><option value="found">I found this</option></select></label>
+<label>Category<select name="category" required><option value="">Choose category</option><option>Electronics</option><option>ID Cards</option><option>Books</option><option>Bags</option><option>Clothing</option><option>Accessories</option><option>Keys</option><option>Other</option></select></label>
+<label>Description<textarea name="description" required rows="3"></textarea></label>
+<label>Location<input name="location" required placeholder="e.g. Central Library"></label>
+<label>Date lost/found<input type="date" name="itemDate" required></label>
+<label>Image (optional, max 3 MB)<input type="file" name="image" accept="image/*"></label>
+<button class="btn">Submit report</button><p id="itemMessage" class="message"></p></form></section>
+<section class="panel"><h2>My listings</h2><div id="myItems" class="compact-list">Loading...</div><h2 class="spaced">Claims on my listings</h2><div id="receivedClaims" class="compact-list">Loading...</div><h2 class="spaced">Claims I submitted</h2><div id="myClaims" class="compact-list">Loading...</div></section></div></main>
+<script src="/app.js"></script></body></html>

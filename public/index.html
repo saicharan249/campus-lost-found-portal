@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Campus Lost and Found Portal">
+  <title>Campus Lost & Found</title><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="/">Campus<span>Find</span></a>
+  <nav><a href="/">Home</a><a href="/login.html" id="loginLink">Login</a><a href="/register.html" id="registerLink">Register</a>
+  <a href="/dashboard.html" id="dashboardLink" class="hidden">Dashboard</a><a href="/admin.html" id="adminLink" class="hidden">Admin</a>
+  <button id="logoutBtn" class="link-button hidden">Logout</button></nav>
+</header>
+<main class="container">
+  <section class="hero"><div><p class="eyebrow">SAI UNIVERSITY · CAMPUS COMMUNITY</p><h1>Lost something?<br><span>Find it here.</span></h1>
+  <p class="hero-copy">A shared place to report lost belongings, post found items and reconnect them with their owners.</p>
+  <a class="btn" href="/dashboard.html">Post an item</a></div><div class="hero-art" aria-hidden="true">🔎<span>🎒</span></div></section>
+  <section class="section-heading"><div><p class="eyebrow">COMMUNITY LISTINGS</p><h2>Recently reported items</h2></div><span id="resultCount" class="muted"></span></section>
+  <form id="filterForm" class="filters">
+    <input name="search" placeholder="Search item, details or place">
+    <select name="category"><option value="">All categories</option><option>Electronics</option><option>ID Cards</option><option>Books</option><option>Bags</option><option>Clothing</option><option>Accessories</option><option>Keys</option><option>Other</option></select>
+    <input name="location" placeholder="Location">
+    <select name="type"><option value="">Lost & Found</option><option value="lost">Lost</option><option value="found">Found</option></select>
+    <select name="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <div id="itemsGrid" class="items-grid"><p>Loading listings...</p></div>
+</main>
+<footer>CampusFind · Sai University · Help reunite people with their belongings.</footer>
+<script src="/app.js"></script>
+</body></html>
